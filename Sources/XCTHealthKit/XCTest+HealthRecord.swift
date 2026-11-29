@@ -131,12 +131,15 @@ extension XCTestCase {
             
             handleHealthAppOnboardingIfNecessary(healthApp)
             
-            let getStartedButton = healthApp.buttons["UIA.Health.SuggestedAction.SetUpClinicalRecords.PrimaryButton"]
+            // The Health app can show this suggestion both on the Summary tab and on the Health Records screen pushed on top of it,
+            // so there may be more than one matching button; only the one on the visible screen is hittable.
+            let getStartedButtons = healthApp.buttons.matching(identifier: "UIA.Health.SuggestedAction.SetUpClinicalRecords.PrimaryButton")
             let addInstitutionButton = healthApp.staticTexts[account.institutionName]
             
             // if we're adding multiple accounts, and are going back and forth between the app being tested and the Health app,
             // only the first time an account is added will the "welcome to clinical records" sheet actually be shown...
-            if getStartedButton.waitForExistence(timeout: 2), getStartedButton.isHittable,
+            if getStartedButtons.firstMatch.waitForExistence(timeout: 2),
+               let getStartedButton = getStartedButtons.allElementsBoundByIndex.first(where: \.isHittable),
                !(healthApp.staticTexts["Suggestions"].waitForExistence(timeout: 2) && addInstitutionButton.waitForExistence(timeout: 2)) {
                 getStartedButton.tap()
             }
